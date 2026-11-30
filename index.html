@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Headache log">
+<meta name="theme-color" content="#f6f4f0">
+<title>Headache log</title>
+<style>
+:root{--bg:#f6f4f0;--card:#fff;--ink:#22252b;--muted:#6b7078;--line:#e3dfd7;--acc:#2d4a6b;
+--per:#d6336c;--s0:#4fb36a;--s1:#f2c21b;--s2:#ee8a1f;--s3:#e0343a;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#17191d;--card:#22252b;--ink:#eceae5;--muted:#9a9ea6;--line:#34373e;--acc:#8fb4dc;--per:#f06595}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);padding:0 0 calc(5.5rem + env(safe-area-inset-bottom))}
+.demo{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);text-align:center;padding:calc(.6rem + env(safe-area-inset-top)) 1rem .6rem;font-size:.85rem;font-weight:600}
+main{max-width:34rem;margin:0 auto;padding:1rem}
+h1{font-size:1.5rem;letter-spacing:-.02em}
+h2{font-size:1.05rem;margin:1.6rem 0 .6rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem}
+.muted{color:var(--muted);font-size:.9rem}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.datebar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.datebar button{width:2.8rem;height:2.8rem;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:1.2rem}
+.datebar button:disabled{opacity:.3}
+.datebar div{text-align:center}
+.sev{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.sev button{display:flex;align-items:center;gap:.7rem;text-align:left;padding:.9rem;border-radius:.9rem;border:2px solid var(--line);background:var(--card);min-height:4.2rem}
+.sev i{flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--c)}
+.sev small{display:block;color:var(--muted);font-size:.8rem;line-height:1.25}
+.sev button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card))}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{padding:.55rem .9rem;border-radius:2rem;border:1px solid var(--line);background:var(--card)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.add{display:flex;gap:.5rem;margin-top:.7rem}
+.add input{flex:1;min-width:0;padding:.6rem .8rem;border-radius:.7rem;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.add button,.btn{padding:.6rem 1rem;border-radius:.7rem;border:1px solid var(--line);background:var(--card)}
+.worked{margin-top:.9rem}
+.worked p{font-weight:600;margin-bottom:.4rem}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:.7rem;overflow:hidden}
+.seg button{padding:.6rem .2rem;border:0;background:var(--card);border-right:1px solid var(--line)}
+.seg button:last-child{border:0}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+textarea{width:100%;min-height:6.5rem;padding:.8rem;border-radius:.8rem;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;resize:vertical}
+.saved{margin-top:.6rem;text-align:center}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;padding:1rem;border:0;background:none;font-weight:600;color:var(--muted)}
+.tabs button[aria-current=page]{color:var(--acc);box-shadow:inset 0 3px var(--acc)}
+.ranges{display:flex;gap:.4rem;margin:.8rem 0}
+.ranges button{padding:.4rem .9rem;border-radius:2rem;border:1px solid var(--line);background:var(--card)}
+.ranges button[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.7rem}
+.stat b{display:block;font-size:1.6rem;line-height:1.1}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--muted);font:10px var(--font)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:.5rem .3rem;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}
+.dates{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin-top:.8rem}
+.dates label{font-size:.85rem;color:var(--muted);display:block}
+.dates input{padding:.55rem;border-radius:.7rem;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.plist{list-style:none;padding:0;margin-top:.8rem}
+.plist li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.plist button{padding:.3rem .7rem;border-radius:.6rem;border:1px solid var(--line);background:var(--card);font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:6rem;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:2rem;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header class="demo" role="note">Demo only: the data in this app is fake and for visual purposes.</header>
+<main>
+<section id="log"></section>
+<section id="trends" class="hide"></section>
+<section id="cycle" class="hide"></section>
+</main>
+<nav class="tabs" aria-label="Sections">
+<button data-tab="log" aria-current="page">Log</button>
+<button data-tab="trends">Trends</button>
+<button data-tab="cycle">Cycle</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="file" accept=".csv,text/csv" class="hide">
+
+<script>
+(()=>{
+const KEY='headache-log-v1';
+const SEV=[
+ {v:0,t:'No headache',d:''},
+ {v:1,t:'Mild',d:'Could keep going'},
+ {v:2,t:'Moderate',d:'Slowed me down'},
+ {v:3,t:'Severe',d:'Stopped me'}];
+const WORK=[['yes','Worked'],['partly','Partly'],['no','Didn’t work']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)};
+const today=fmt(new Date());
+const col=v=>'var(--s'+v+')';
+
+/* Starting data (Oct 1 to Nov 29, 2026). Days not listed in sev were no headache (0). Used only the first time the app opens, and merged in once for earlier installs. */
+const SEED={start:'2026-10-01',end:'2026-11-29',
+ sev:{'2026-10-01':3,'2026-11-01':3,'2026-10-13':2,'2026-11-28':1,'2026-11-29':1,'2026-11-10':1,'2026-11-11':3,'2026-10-24':1,'2026-10-14':1,'2026-10-07':1,'2026-10-02':1},
+ meds:{'2026-11-28':['Rizatriptan'],'2026-11-11':['Rizatriptan'],'2026-10-24':['Ibuprofen'],'2026-10-14':['Ibuprofen'],'2026-10-13':['Rizatriptan'],'2026-10-01':['Rizatriptan']},
+ periods:[{s:'2026-09-12',e:'2026-09-16'},{s:'2026-10-10',e:'2026-10-14'},{s:'2026-11-08',e:'2026-11-12'}]};
+function seedDb(){
+ const entries={};
+ for(let d=SEED.start;d<=SEED.end;d=addDays(d,1)){
+  const m={};(SEED.meds[d]||[]).forEach(k=>m[k]='');
+  entries[d]={sev:SEED.sev[d]||0,meds:m,notes:''};
+ }
+ return{entries,meds:['Rizatriptan','Ibuprofen'],periods:SEED.periods.map(p=>({s:p.s,e:p.e})),seedV:3};
+}
+let db=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.entries)return s}catch(e){}return seedDb()})();
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Could not save on this device')}};
+if((db.seedV||0)<3){
+ const sd=seedDb();
+ for(const d in sd.entries){const s=sd.entries[d],e=db.entries[d];
+  if(!e)db.entries[d]=s;else{if(!(e.sev>0)&&s.sev>0)e.sev=s.sev;for(const m in s.meds)if(!(m in e.meds))e.meds[m]=''}}
+ sd.meds.forEach(m=>{if(!db.meds.includes(m))db.meds.push(m)});
+ db.periods=db.periods||[];
+ SEED.periods.forEach(p=>{if(!db.periods.some(x=>x.s===p.s))db.periods.push({s:p.s,e:p.e})});
+ db.seedV=3;persist();
+}
+db.periods=(db.periods||[]).sort((a,b)=>a.s<b.s?-1:1);
+let cur=today,range=0,tab='log',timer;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('on'),2200)}
+function ent(){return db.entries[cur]||(db.entries[cur]={sev:null,meds:{},notes:''})}
+
+/* ---------- Log ---------- */
+function renderLog(){
+ const e=db.entries[cur]||{sev:null,meds:{},notes:''};
+ const d=parse(cur);
+ const label=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ const taken=Object.keys(e.meds);
+ $('log').innerHTML=
+ '<div class="datebar"><button data-act="prev" aria-label="Previous day">‹</button><div><h1>'+label+'</h1><span class="muted">'+(cur===today?'Today':'Backfilling an earlier day')+'</span></div><button data-act="next" aria-label="Next day"'+(cur>=today?' disabled':'')+'>›</button></div>'
+ +'<h2 style="margin-top:0">Headache in the past 24 hours?</h2><div class="sev">'
+ +SEV.map(s=>'<button data-act="sev" data-v="'+s.v+'" style="--c:'+col(s.v)+'" aria-pressed="'+(e.sev===s.v)+'"><i></i><span>'+s.v+' · '+s.t+(s.d?'<small>'+s.d+'</small>':'')+'</span></button>').join('')
+ +'</div><h2>Medication or treatment taken</h2><div class="chips">'
+ +db.meds.map(m=>'<button class="chip" data-act="med" data-m="'+esc(m)+'" aria-pressed="'+(m in e.meds)+'">'+esc(m)+'</button>').join('')
+ +'</div><div class="add"><input id="newmed" placeholder="Add another (e.g. Ibuprofen)" aria-label="Add medication"><button data-act="addmed">Add</button></div>'
+ +taken.map(m=>'<div class="worked card" style="margin-top:.8rem"><p>Did '+esc(m)+' work?</p><div class="seg">'
+   +WORK.map(w=>'<button data-act="worked" data-m="'+esc(m)+'" data-v="'+w[0]+'" aria-pressed="'+(e.meds[m]===w[0])+'">'+w[1]+'</button>').join('')+'</div></div>').join('')
+ +'<h2>Notes</h2><textarea id="notes" placeholder="Symptoms, triggers, side effects, preventive medication changes, events…" aria-label="Notes">'+esc(e.notes||'')+'</textarea>'
+ +'<p class="saved muted">Saved automatically on this device</p>';
+}
+
+/* ---------- Trends ---------- */
+function daysInRange(){
+ const keys=Object.keys(db.entries).sort();
+ let start=range?addDays(today,-(range-1)):(keys[0]||today);
+ const out=[];for(let d=start;d<=today;d=addDays(d,1))out.push(d);return out;
+}
+function dailyChart(days){
+ const W=640,H=214,L=34,B=44,T=8,pw=W-L-4,ph=H-B-T,n=days.length,bw=pw/n;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Daily headache severity over time, with period days marked">';
+ [1,2,3].forEach(v=>{const y=T+ph-ph*v/3;s+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="0" y="'+(y+3)+'">'+['','Mild','Mod','Severe'][v]+'</text>'});
+ days.forEach((d,i)=>{if(inPeriod(d))s+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+ph+'" fill="var(--per)" opacity=".13"/>'});
+ days.forEach((d,i)=>{
+  const e=db.entries[d],v=e&&e.sev!=null?e.sev:null,x=L+i*bw;
+  if(v===null){s+='<rect x="'+x+'" y="'+(T+ph-2)+'" width="'+Math.max(bw-1,1)+'" height="2" fill="var(--line)"/>';return}
+  const h=v===0?2:ph*v/3;
+  s+='<rect x="'+x+'" y="'+(T+ph-h)+'" width="'+Math.max(bw-1,1)+'" height="'+h+'" rx="1.5" fill="'+col(v)+'"/>';
+ });
+ const ly=T+ph+13;
+ s+='<text x="0" y="'+(ly+3)+'">Period</text>';
+ days.forEach((d,i)=>{if(inPeriod(d))s+='<circle cx="'+(L+i*bw+bw/2)+'" cy="'+ly+'" r="'+Math.min(bw/2,4)+'" fill="var(--per)"/>'});
+ const step=Math.ceil(n/6);
+ days.forEach((d,i)=>{if(i%step===0){const p=parse(d);s+='<text x="'+(L+i*bw)+'" y="'+(H-4)+'">'+p.toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</text>'}});
+ return s+'</svg>';
+}
+function weeklyChart(days){
+ const weeks=[];for(let i=0;i<days.length;i+=7)weeks.push(days.slice(i,i+7));
+ const W=640,H=150,B=22,T=16,ph=H-B-T,n=weeks.length,bw=W/n;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Headache days per week">';
+ const step=Math.ceil(n/8);
+ weeks.forEach((w,i)=>{
+  const c=w.filter(d=>{const e=db.entries[d];return e&&e.sev>0}).length;
+  const h=ph*c/7,x=i*bw+bw*.12,y=T+ph-h;
+  s+='<rect x="'+x+'" y="'+y+'" width="'+bw*.76+'" height="'+Math.max(h,2)+'" rx="3" fill="var(--acc)" opacity="'+(c?1:.25)+'"/>';
+  s+='<text x="'+(x+bw*.38)+'" y="'+(y-4)+'" text-anchor="middle">'+c+'</text>';
+  if(i%step===0)s+='<text x="'+x+'" y="'+(H-6)+'">'+parse(w[0]).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</text>';
+ });
+ return s+'</svg>';
+}
+function medTable(days){
+ const m={};
+ days.forEach(d=>{const e=db.entries[d];if(!e)return;for(const k in e.meds){const r=m[k]||(m[k]={n:0,yes:0,partly:0,no:0,none:0});r.n++;const w=e.meds[k];if(w in r)r[w]++;else r.none++}});
+ const ks=Object.keys(m);
+ if(!ks.length)return '<p class="muted">No medication logged in this range yet.</p>';
+ return '<table><tr><th>Medication</th><th>Taken</th><th>Worked</th><th>Partly</th><th>No</th><th>Unrated</th></tr>'
+ +ks.map(k=>{const r=m[k];return '<tr><td>'+esc(k)+'</td><td>'+r.n+'</td><td>'+r.yes+'</td><td>'+r.partly+'</td><td>'+r.no+'</td><td>'+r.none+'</td></tr>'}).join('')
+ +'</table><p class="muted" style="margin-top:.6rem">With only a handful of entries, treat this as a rough read, not a verdict.</p>';
+}
+function renderTrends(){
+ const days=daysInRange();
+ const logged=days.filter(d=>db.entries[d]&&db.entries[d].sev!=null);
+ const hd=logged.filter(d=>db.entries[d].sev>0).length;
+ const sev3=logged.filter(d=>db.entries[d].sev===3).length;
+ const perWeek=logged.length?(hd/logged.length*7).toFixed(1):'0';
+ $('trends').innerHTML='<h1>Trends</h1>'
+ +'<div class="ranges">'+[[30,'30 days'],[60,'60 days'],[90,'90 days'],[0,'All']].map(r=>'<button data-act="range" data-r="'+r[0]+'" aria-pressed="'+(range===r[0])+'">'+r[1]+'</button>').join('')+'</div>'
+ +'<div class="stats"><div class="stat"><b>'+hd+'</b><span class="muted">headache days</span></div><div class="stat"><b>'+perWeek+'</b><span class="muted">per week, on average</span></div><div class="stat"><b>'+sev3+'</b><span class="muted">severe days</span></div></div>'
+ +'<h2>Daily severity</h2><div class="card">'+dailyChart(days)+'<p class="muted">Thin gray marks are days with nothing logged. Rose shading and dots mark period days.</p></div>'
+ +'<h2>Headache days per week</h2><div class="card">'+weeklyChart(days)+'</div>'
+ +'<h2>Which medication worked?</h2><div class="card">'+medTable(days)+'</div>'
+ +'<h2>Your data</h2><div class="row"><button class="btn" data-act="export">Export CSV</button><button class="btn" data-act="exportp">Export periods</button><button class="btn" data-act="import">Import CSV</button></div>'
+ +'<p class="muted" style="margin-top:.6rem">Everything is stored only in this browser. Export regularly as a backup, since clearing browser data erases it.</p>';
+}
+
+/* ---------- Cycle ---------- */
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const inPeriod=d=>db.periods.some(p=>d>=p.s&&d<=(p.e||today));
+function cycleInfo(){
+ const ps=db.periods,gaps=[];
+ for(let i=1;i<ps.length;i++)gaps.push(diff(ps[i-1].s,ps[i].s));
+ const avg=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:null;
+ const last=ps.length?ps[ps.length-1].s:null;
+ return{avg,gaps,last,day:last?diff(last,today)+1:null,next:last&&avg?addDays(last,Math.round(avg)):null};
+}
+function phaseStats(){
+ const sets={period:[],pre:[],other:[]};
+ Object.keys(db.entries).forEach(d=>{
+  if(db.entries[d].sev==null)return;
+  if(inPeriod(d))sets.period.push(d);
+  else if(db.periods.some(p=>{const x=diff(d,p.s);return x>=1&&x<=3}))sets.pre.push(d);
+  else sets.other.push(d);
+ });
+ const row=(name,a)=>{const hd=a.filter(d=>db.entries[d].sev>0).length;return '<tr><td>'+name+'</td><td>'+hd+' of '+a.length+'</td><td>'+(a.length?Math.round(hd/a.length*100):0)+'%</td></tr>'};
+ return '<table><tr><th>Phase</th><th>Headache days</th><th>Rate</th></tr>'
+ +row('Period days',sets.period)+row('3 days before a period',sets.pre)+row('All other days',sets.other)+'</table>'
+ +'<p class="muted" style="margin-top:.6rem">Only logged days are counted. Two or three cycles is a small sample, so use this to spot a pattern worth watching, not to prove one.</p>';
+}
+function cycleMap(){
+ const ps=db.periods.slice(-6);
+ if(!ps.length)return '<p class="muted">Add a period below to see the cycle map.</p>';
+ const info=cycleInfo(),fallback=Math.round(info.avg||28);
+ const rows=ps.map((p,i)=>({p,len:ps[i+1]?diff(p.s,ps[i+1].s):Math.max(fallback,diff(p.s,today)+1)}));
+ const maxLen=Math.min(Math.max(...rows.map(r=>r.len)),40);
+ const W=640,LB=60,cw=(W-LB-4)/maxLen,ch=22,H=rows.length*(ch+4)+24;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Each cycle as a row of days, colored by headache severity">';
+ rows.forEach((r,ri)=>{
+  const y=ri*(ch+4);
+  s+='<text x="0" y="'+(y+15)+'">'+parse(r.p.s).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</text>';
+  for(let k=0;k<r.len&&k<maxLen;k++){
+   const d=addDays(r.p.s,k),x=LB+k*cw;
+   if(d>today){s+='<rect x="'+x+'" y="'+y+'" width="'+(cw-2)+'" height="'+ch+'" rx="3" fill="none" stroke="var(--line)"/>';continue}
+   const e=db.entries[d],v=e&&e.sev!=null?e.sev:null;
+   s+='<rect x="'+x+'" y="'+y+'" width="'+(cw-2)+'" height="'+ch+'" rx="3" fill="'+(v===null?'var(--line)':col(v))+'"'+(inPeriod(d)?' stroke="var(--per)" stroke-width="3"':'')+'/>';
+  }
+ });
+ [1,7,14,21,28].forEach(k=>{if(k<=maxLen)s+='<text x="'+(LB+(k-1)*cw)+'" y="'+(H-6)+'">Day '+k+'</text>'});
+ return s+'</svg><p class="muted">Each row is one cycle, starting on day 1 of a period. Rose outlines are period days, fill colors are headache severity, and gray means nothing logged.</p>';
+}
+function renderCycle(){
+ const i=cycleInfo(),fd=d=>parse(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ $('cycle').innerHTML='<h1>Cycle</h1>'
+ +'<div class="stats" style="margin-top:.8rem"><div class="stat"><b>'+(i.day||'–')+'</b><span class="muted">cycle day today</span></div>'
+ +'<div class="stat"><b>'+(i.avg?i.avg.toFixed(1):'–')+'</b><span class="muted">average cycle length (days)</span></div>'
+ +'<div class="stat"><b>'+(i.next?fd(i.next):'–')+'</b><span class="muted">next period, roughly</span></div></div>'
+ +'<h2>Cycles and headaches</h2><div class="card">'+cycleMap()+'</div>'
+ +'<h2>Headache rate by phase</h2><div class="card">'+phaseStats()+'</div>'
+ +'<h2>Log a period</h2><div class="card"><div class="dates"><div><label for="pstart">Start</label><input type="date" id="pstart" max="'+today+'"></div><div><label for="pend">End (blank if ongoing)</label><input type="date" id="pend" max="'+today+'"></div><button class="btn" data-act="addperiod">Add</button></div>'
+ +'<ul class="plist">'+db.periods.map((p,k)=>'<li><span>'+fd(p.s)+(p.e?' to '+fd(p.e):' · ongoing')+'</span><span>'+(p.e?'':'<button data-act="endperiod" data-i="'+k+'">Ended today</button> ')+'<button data-act="delperiod" data-i="'+k+'" aria-label="Delete period starting '+fd(p.s)+'">Delete</button></span></li>').reverse().join('')+'</ul></div>';
+}
+
+/* ---------- CSV ---------- */
+const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+function toCSV(){
+ const rows=['date,severity,medications,worked,notes'];
+ Object.keys(db.entries).sort().forEach(d=>{const e=db.entries[d];if(e.sev==null&&!Object.keys(e.meds).length&&!e.notes)return;
+  const ms=Object.keys(e.meds);
+  rows.push([d,e.sev==null?'':e.sev,q(ms.join(';')),q(ms.map(m=>e.meds[m]||'').join(';')),q(e.notes||'')].join(','))});
+ return rows.join('\n');
+}
+function parseCSV(t){
+ const rows=[];let r=[],f='',inq=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(inq){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else inq=false}else f+=c}
+  else if(c==='"')inq=true;
+  else if(c===','){r.push(f);f=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);f='';if(r.length>1||r[0]!=='')rows.push(r);r=[]}
+  else f+=c}
+ if(f!==''||r.length){r.push(f);rows.push(r)}
+ return rows;
+}
+function doImport(text){
+ const all=parseCSV(text);
+ if(all.length&&(all[0][0]||'').trim().toLowerCase()==='start'){
+  let c=0;const ok=x=>/^\d{4}-\d{2}-\d{2}$/.test(x);
+  all.slice(1).forEach(r=>{const s=(r[0]||'').trim(),e=(r[1]||'').trim();if(!ok(s)||db.periods.some(p=>p.s===s))return;db.periods.push({s,e:ok(e)?e:null});c++});
+  db.periods.sort((a,b)=>a.s<b.s?-1:1);persist();toast('Imported '+c+' periods');render();return;
+ }
+ let n=0;
+ all.forEach(r=>{
+  if(!/^\d{4}-\d{2}-\d{2}$/.test((r[0]||'').trim()))return;
+  const sev=r[1]===''||r[1]==null?null:parseInt(r[1],10);
+  if(sev!==null&&!(sev>=0&&sev<=3))return;
+  const ms=(r[2]||'').split(';').map(s=>s.trim()).filter(Boolean),ws=(r[3]||'').split(';');
+  const meds={};ms.forEach((m,i)=>{meds[m]=['yes','partly','no'].includes(ws[i])?ws[i]:'';if(!db.meds.includes(m))db.meds.push(m)});
+  db.entries[r[0].trim()]={sev,meds,notes:r[4]||''};n++;
+ });
+ persist();toast(n?'Imported '+n+' days':'No valid rows found');render();
+}
+
+/* ---------- Wiring ---------- */
+function render(){if(tab==='log')renderLog();else if(tab==='trends')renderTrends();else renderCycle()}
+function show(t){tab=t;['log','trends','cycle'].forEach(k=>$(k).classList.toggle('hide',k!==t));
+ document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ render();scrollTo(0,0)}
+document.addEventListener('click',ev=>{
+ const tb=ev.target.closest('[data-tab]');if(tb){show(tb.dataset.tab);return}
+ const b=ev.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act;
+ if(a==='prev'){cur=addDays(cur,-1)}
+ else if(a==='next'){if(cur<today)cur=addDays(cur,1)}
+ else if(a==='sev'){const e=ent(),v=+b.dataset.v;e.sev=e.sev===v?null:v;persist()}
+ else if(a==='med'){const e=ent(),m=b.dataset.m;if(m in e.meds)delete e.meds[m];else e.meds[m]='';persist()}
+ else if(a==='worked'){const e=ent(),m=b.dataset.m,v=b.dataset.v;e.meds[m]=e.meds[m]===v?'':v;persist()}
+ else if(a==='addmed'){const i=$('newmed'),m=i.value.trim();if(!m)return;if(!db.meds.some(x=>x.toLowerCase()===m.toLowerCase()))db.meds.push(m);const e=ent();e.meds[db.meds.find(x=>x.toLowerCase()===m.toLowerCase())]='';persist()}
+ else if(a==='addperiod'){const s=$('pstart').value,e=$('pend').value;if(!s){toast('Pick a start date');return}if(e&&e<s){toast('End is before start');return}if(db.periods.some(p=>p.s===s)){toast('Already logged');return}db.periods.push({s,e:e||null});db.periods.sort((x,y)=>x.s<y.s?-1:1);persist()}
+ else if(a==='endperiod'){db.periods[+b.dataset.i].e=today;persist()}
+ else if(a==='delperiod'){db.periods.splice(+b.dataset.i,1);persist()}
+ else if(a==='range'){range=+b.dataset.r}
+ else if(a==='export'){const u=URL.createObjectURL(new Blob([toCSV()],{type:'text/csv'})),l=document.createElement('a');l.href=u;l.download='headache-log-'+today+'.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);return}
+ else if(a==='exportp'){const u=URL.createObjectURL(new Blob(['start,end\n'+db.periods.map(p=>p.s+','+(p.e||'')).join('\n')],{type:'text/csv'})),l=document.createElement('a');l.href=u;l.download='periods-'+today+'.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);return}
+ else if(a==='import'){$('file').click();return}
+ render();
+});
+document.addEventListener('input',ev=>{if(ev.target.id==='notes'){ent().notes=ev.target.value;persist()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='newmed'){ev.preventDefault();document.querySelector('[data-act=addmed]').click()}});
+$('file').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>doImport(String(r.result));r.readAsText(f);ev.target.value=''});
+render();
+})();
+</script>
+</body>
+</html>
